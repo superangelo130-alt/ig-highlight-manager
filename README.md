@@ -8,10 +8,13 @@ A lightweight Chrome / Edge extension (Manifest V3) to visually manage and reord
 
 ## Features
 
+- **Create new highlights:** click **+ New highlight**, pick a name, and drag one or more stories into it (it is created on Instagram via `create_reel/` when you click **Apply**).
+- **Remove stories with undo:** hover over a story card and click the small **×** to mark it for removal—it stays visible and darkened so you can click **↺** to restore it before applying.
+- **Preview stories:** double-click a story card to open a large, near-full-screen preview.
 - **Move stories between highlights:** drag and drop story thumbnails from one highlight collection to another.
-- **Reorder highlight collections on your profile:** use the **"Highlights order"** section at the top of the panel to drag collections into a new order, automatically computing the **minimum number** of API calls needed.
+- **Quick highlight sidebar:** show or hide a sidebar of circular highlight covers, then drop stories onto a cover to move them to that collection.
+- **Reorder highlight collections on your profile:** use the **"Highlights order"** section at the top of the panel to drag collections into a new order. Instagram sorts highlights by recent updates, so the manager re-adds an existing story to move a collection without changing its contents, using the **minimum number** of API calls needed.
 - **Safe queued execution:** changes are accumulated locally and sent sequentially only when you click **Apply**, with randomized delays (1.5s–2.8s) between requests to reduce rate-limiting risk.
-- **Bilingual UI (EN / IT):** English by default, with a quick **IT / EN** toggle button in the header.
 - **Zero dependencies / no build step:** pure HTML, CSS, and Vanilla JavaScript.
 - **Privacy-first:** no data leaves your browser to any external server; all requests go directly from your active `instagram.com` tab.
 
@@ -24,21 +27,13 @@ A lightweight Chrome / Edge extension (Manifest V3) to visually manage and reord
 
 ## Usage
 
-1. Open [instagram.com](https://www.instagram.com) and make sure you are logged in.
+1. Open [instagram.com](https://www.instagram.com) make sure you are logged in, and go to your profile page.
 2. Click the **IG Highlights Manager** icon in the extensions toolbar (or puzzle menu) to open the Side Panel.
 3. Click **Load** to fetch your highlight collections and their stories.
-4. Reorder collections at the top and/or drag stories between collections.
-5. Click **Apply** and wait for the queue to finish.
-6. Refresh your Instagram profile (`F5`) to see the updated highlights.
-
-## Project Structure
-
-- `manifest.json` — Manifest V3 configuration, permissions, icons, and Side Panel setup.
-- `background.js` — Opens the Side Panel when the extension icon is clicked.
-- `content.js` — Reads session tokens from the page (`csrftoken`, `ds_user_id`, `fb_dtsg`, `lsd`, `jazoest`) and sends GraphQL/REST requests to Instagram.
-- `panel.html` — Side Panel UI layout and styles.
-- `panel.js` — Local state management, drag-and-drop, change diffing, and optimal reorder calculation.
-- `icon.png` — Extension icon.
+4. Use **Hide sidebar / Show sidebar** to toggle the highlight shortcuts, and drop stories onto a sidebar cover or another collection to move them.
+5. Reorder collections at the top if needed.
+6. Click **Apply** and wait for the queue to finish.
+7. Refresh your Instagram profile (`F5`) to see the updated highlights.
 
 ## Known Limitations
 

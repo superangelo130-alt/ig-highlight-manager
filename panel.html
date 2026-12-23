@@ -16,6 +16,41 @@
     button.lang:hover { background: #333; }
     #status { font-size: 12px; color: #a8a8a8; margin-bottom: 12px; min-height: 16px; }
 
+    .toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .toolbar.hidden { display: none; }
+    .toolbar-row { display: flex; align-items: center; gap: 6px; }
+    button.new-hl { background: #242424; color: #f5f5f5; border: 1px dashed #555; padding: 6px 10px; font-size: 12px; width: 100%; }
+    button.new-hl:hover { border-color: #0095f6; background: #1a2634; }
+    .new-hl-form { display: flex; gap: 6px; align-items: center; }
+    .new-hl-form.hidden { display: none; }
+    .new-hl-input { flex: 1; background: #1e1e1e; color: #f5f5f5; border: 1px solid #444; border-radius: 6px; padding: 6px 9px; font-size: 12px; outline: none; }
+    .new-hl-input:focus { border-color: #0095f6; }
+
+    .workspace { display: flex; align-items: flex-start; gap: 10px; }
+    .highlight-sidebar { position: sticky; top: 0; display: flex; flex: 0 0 120px; flex-direction: column; gap: 6px; max-height: calc(100vh - 28px); }
+    .highlight-sidebar.hidden { display: none; }
+    .highlight-sidebar.collapsed { flex-basis: 34px; }
+    .sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: 0 0 auto; }
+    .sidebar-title { font-size: 12px; font-weight: 600; padding: 2px 4px; }
+    .sidebar-toggle { width: 28px; height: 28px; flex: 0 0 28px; padding: 0; font-size: 18px; line-height: 1; }
+    .highlight-sidebar.collapsed .sidebar-header { justify-content: center; }
+    .highlight-sidebar.collapsed .sidebar-title { display: none; }
+    .sidebar-content { flex: 1; min-height: 0; overflow-y: auto; scrollbar-color: #303030 transparent; scrollbar-width: thin; }
+    .sidebar-content::-webkit-scrollbar { width: 5px; }
+    .sidebar-content::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-content::-webkit-scrollbar-thumb { background: #303030; border-radius: 5px; }
+    .sidebar-content::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+    .sidebar-content[hidden] { display: none; }
+    #sidebarHighlights { display: flex; flex-direction: column; gap: 6px; }
+    .sidebar-highlight { display: flex; align-items: center; gap: 7px; width: 100%; padding: 5px; overflow: hidden; text-align: left; background: #1e1e1e; border: 1px solid #333; border-radius: 8px; color: #f5f5f5; cursor: pointer; }
+    .sidebar-highlight:hover { border-color: #666; }
+    .sidebar-highlight.drag-over { border-color: #0095f6; background: #1a2634; }
+    .sidebar-cover { width: 34px; height: 34px; flex: 0 0 34px; border: 2px solid #444; border-radius: 50%; object-fit: cover; background: #2a2a2a; }
+    .sidebar-cover.placeholder { display: flex; align-items: center; justify-content: center; border-style: dashed; color: #8e8e8e; font-size: 16px; }
+    .sidebar-labels { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+    .sidebar-name { overflow: hidden; font-size: 11px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+    .sidebar-count { color: #8e8e8e; font-size: 10px; }
+
     .reorder-section { background: #1a1a1a; border: 1px solid #333; border-radius: 10px; padding: 10px; margin-bottom: 14px; }
     .reorder-section.hidden { display: none; }
     .reorder-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -33,22 +68,46 @@
     .reorder-chip.drag-over { border-color: #0095f6; background: #1a2634; }
     .reorder-chip.dragging { opacity: 0.45; }
     .reorder-index { font-size: 10px; color: #8e8e8e; font-weight: 600; min-width: 14px; text-align: center; pointer-events: none; }
-    .reorder-cover { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid #555; pointer-events: none; flex-shrink: 0; }
+    .reorder-cover { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid #555; pointer-events: none; flex-shrink: 0; background: #2a2a2a; }
+    .reorder-cover.placeholder { display: flex; align-items: center; justify-content: center; font-size: 12px; color: #8e8e8e; border-style: dashed; }
     .reorder-name { font-size: 12px; font-weight: 500; max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
     
-    .board { display: flex; flex-direction: column; gap: 14px; }
+    .board { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 14px; }
     .highlight-col { background: #1e1e1e; border: 1px solid #333; border-radius: 10px; padding: 10px; transition: border-color 0.2s; }
     .highlight-col.drag-over { border-color: #0095f6; background: #1a2634; }
     .col-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .col-cover { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #444; }
-    .col-title { font-weight: 600; font-size: 14px; flex: 1; }
-    .col-count { font-size: 11px; color: #8e8e8e; }
+    .col-cover { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #444; background: #2a2a2a; }
+    .col-cover.placeholder { display: flex; align-items: center; justify-content: center; font-size: 16px; color: #8e8e8e; border-style: dashed; }
+    .col-title { font-weight: 600; font-size: 14px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .col-count { font-size: 11px; color: #8e8e8e; white-space: nowrap; }
+    .badge-new { background: #0095f6; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; text-transform: uppercase; }
+    .btn-delete-draft { background: transparent; color: #8e8e8e; padding: 2px 6px; font-size: 14px; line-height: 1; }
+    .btn-delete-draft:hover { color: #ff5c5c; background: rgba(255, 92, 92, 0.12); }
+    .highlight-col.is-new { border-style: dashed; border-color: #0095f6; }
+    .empty-hint { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #8e8e8e; border: 1px dashed #333; border-radius: 6px; min-height: 76px; text-align: center; padding: 8px; }
     
-    .stories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; min-height: 80px; }
+    .stories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; min-height: 80px; }
     .story-card { position: relative; aspect-ratio: 9/16; border-radius: 6px; overflow: hidden; cursor: grab; border: 1px solid #333; background: #262626; }
-    .story-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .story-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: filter 0.2s, opacity 0.2s; }
     .story-card:active { cursor: grabbing; opacity: 0.7; }
-    .badge-moved { position: absolute; top: 3px; right: 3px; background: #2ecc71; color: #000; font-size: 9px; font-weight: bold; padding: 1px 4px; border-radius: 3px; }
+    .story-card.pending-remove { cursor: default; border-color: #ff5c5c; }
+    .story-card.pending-remove img { filter: brightness(0.3) grayscale(0.45); opacity: 0.72; }
+    .badge-moved { position: absolute; top: 3px; left: 3px; background: #2ecc71; color: #000; font-size: 9px; font-weight: bold; padding: 1px 4px; border-radius: 3px; pointer-events: none; }
+    .badge-removed { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); background: rgba(255, 92, 92, 0.9); color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
+    .btn-remove-story { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; padding: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.68); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; pointer-events: none; transition: background 0.15s, opacity 0.15s; }
+    .story-card:hover .btn-remove-story, .story-card:focus-within .btn-remove-story { opacity: 0.9; pointer-events: auto; }
+    .btn-remove-story:hover { opacity: 1; background: rgba(220, 53, 69, 0.92); }
+    .story-card.pending-remove .btn-remove-story { background: #2ecc71; color: #000; border-color: #2ecc71; font-size: 11px; }
+    .story-card.pending-remove .btn-remove-story:hover { background: #27ae60; }
+
+    .story-viewer { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 24px; overflow: hidden; border: 0; background: transparent; color: #fff; align-items: center; justify-content: center; }
+    .story-viewer:not([open]) { display: none; }
+    .story-viewer[open] { display: flex; }
+    .story-viewer::backdrop { background: rgba(0, 0, 0, 0.55); }
+    .story-viewer-image { max-width: 96vw; max-height: 94vh; border-radius: 16px; object-fit: contain; }
+    .story-viewer-image[hidden] { display: none; }
+    .story-viewer-loading { position: absolute; padding: 10px 14px; border-radius: 8px; background: rgba(18, 18, 18, 0.78); color: #f5f5f5; font-size: 13px; }
+    .story-viewer-close { position: absolute; top: 12px; right: 14px; z-index: 1; width: 36px; height: 36px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%; background: rgba(30, 30, 30, 0.8); color: #fff; font-size: 22px; line-height: 1; }
   </style>
 </head>
 <body>
@@ -61,6 +120,16 @@
     </div>
   </header>
   <div id="status">Open instagram.com and click "Load".</div>
+  <div id="toolbar" class="toolbar hidden">
+    <div class="toolbar-row">
+      <button id="btnNewHighlight" class="new-hl">+ New highlight</button>
+    </div>
+    <form id="newHighlightForm" class="new-hl-form hidden">
+      <input id="newHighlightInput" class="new-hl-input" type="text" placeholder="Highlight name..." maxlength="30" autocomplete="off">
+      <button id="btnCreateHighlight" type="submit">Create</button>
+      <button id="btnCancelNewHighlight" type="button" class="ghost">Cancel</button>
+    </form>
+  </div>
   <section id="reorderSection" class="reorder-section hidden">
     <div class="reorder-header">
       <div class="reorder-title-wrap">
@@ -74,7 +143,23 @@
     </div>
     <div id="reorderList" class="reorder-list"></div>
   </section>
-  <div id="board" class="board"></div>
+  <div class="workspace">
+    <div id="board" class="board"></div>
+    <aside id="highlightSidebar" class="highlight-sidebar hidden" aria-label="Highlights">
+      <div class="sidebar-header">
+        <div id="sidebarTitle" class="sidebar-title">Highlights</div>
+        <button id="btnToggleSidebar" class="ghost sidebar-toggle" type="button" aria-expanded="true" aria-controls="sidebarContent">›</button>
+      </div>
+      <div id="sidebarContent" class="sidebar-content">
+        <div id="sidebarHighlights"></div>
+      </div>
+    </aside>
+  </div>
+  <dialog id="storyViewer" class="story-viewer" aria-label="Story preview">
+    <button id="btnCloseStoryViewer" class="story-viewer-close" type="button" aria-label="Close preview">×</button>
+    <div id="storyViewerLoading" class="story-viewer-loading" hidden></div>
+    <img id="storyViewerImage" class="story-viewer-image" alt="" hidden>
+  </dialog>
 
   <script src="panel.js"></script>
 </body>

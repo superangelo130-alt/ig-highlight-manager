@@ -147,7 +147,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   if (msg.action === 'APPLY_CHANGES') {
     applyQueue(msg.operations)
-      .then(() => sendResponse({ success: true }))
+      .then(result => sendResponse({ success: true, ...result }))
       .catch(err => sendResponse({ success: false, error: err.message }));
     return true;
   }
@@ -255,15 +255,23 @@ async function loadUserHighlights() {
       id: h.id, // es. "highlight:1798..."
       title: h.title ?? '',
       cover: h.cover_media?.cropped_image_version?.url || '',
-      items: (fullReel.items || []).map(item => ({
-        id: item.id || item.pk, // Formato "mediaPk_userId" usato da edit_reel
-        thumb:
-          item.image_versions2?.candidates?.[1]?.url ||
-          item.image_versions2?.candidates?.[0]?.url ||
-          '',
-        takenAt: item.taken_at,
-        isVideo: item.media_type === 2
-      }))
+      items: (fullReel.items || []).map(item => {
+        const candidates = item.image_versions2?.candidates || [];
+        const thumb = candidates[1]?.url || candidates[0]?.url || '';
+        const preview = candidates.reduce((best, candidate) => {
+          const area = (candidate.width || 0) * (candidate.height || 0);
+          const bestArea = best ? (best.width || 0) * (best.height || 0) : -1;
+          return area > bestArea ? candidate : best;
+        }, null);
+
+        return {
+          id: item.id || item.pk, // Formato "mediaPk_userId" usato da edit_reel
+          thumb,
+          preview: preview?.url || thumb,
+          takenAt: item.taken_at,
+          isVideo: item.media_type === 2
+        };
+      })
     };
   });
 }
@@ -275,19 +283,57 @@ async function applyQueue(operations) {
     throw new Error('Token fb_dtsg not found. Refresh the Instagram page (F5) and try again.');
   }
 
+  const createdMap = {};
+
   for (let i = 0; i < operations.length; i++) {
     const op = operations[i];
-    await igRestPost(`/api/v1/highlights/${encodeURIComponent(op.highlightId)}/edit_reel/`, {
-      added_media_ids: JSON.stringify(op.added || []),
-      removed_media_ids: JSON.stringify(op.removed || []),
-      source: 'story_viewer_profile',
-      title: op.title || '',
-      jazoest: tokens.jazoest,
-      fb_dtsg: tokens.fb_dtsg
-    });
+
+    if (op.type === 'create') {
+      const mediaIds = op.added || [];
+      if (mediaIds.length === 0) continue;
+
+      const coverMediaId = String(mediaIds[0]).split('_')[0];
+      const res = await igRestPost('/api/v1/highlights/create_reel/', {
+        cover: JSON.stringify({ media_id: coverMediaId }),
+        media_ids: JSON.stringify(mediaIds),
+        source: 'self_profile',
+        title: op.title || '',
+        jazoest: tokens.jazoest,
+        fb_dtsg: tokens.fb_dtsg
+      });
+
+      const realId = res?.reel?.id || res?.highlight_id || res?.id || '';
+      if (realId) {
+        createdMap[op.highlightId] = realId;
+      }
+    } else {
+      const targetId = createdMap[op.highlightId] || op.highlightId;
+      const endpoint = `/api/v1/highlights/${encodeURIComponent(targetId)}/edit_reel/`;
+      const edit = (added, removed) => igRestPost(endpoint, {
+        added_media_ids: JSON.stringify(added),
+        removed_media_ids: JSON.stringify(removed),
+        source: 'story_viewer_profile',
+        title: op.title || '',
+        jazoest: tokens.jazoest,
+        fb_dtsg: tokens.fb_dtsg
+      });
+
+      if (op.type === 'reorder') {
+        const storyId = op.added?.[0];
+        // Instagram ignores an add when the story is already in the highlight.
+        // Remove and add it back so the highlight receives a fresh update timestamp.
+        await edit([], [storyId]);
+        await humanDelay(500, 500);
+        await edit([storyId], []);
+      } else {
+        await edit(op.added || [], op.removed || []);
+      }
+    }
 
     if (i < operations.length - 1) {
       await humanDelay();
     }
   }
+
+  return { createdMap };
 }
