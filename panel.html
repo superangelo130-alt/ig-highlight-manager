@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IG Highlights Manager by angelomagg_</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 14px; background: #121212; color: #f5f5f5; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+    h1 { font-size: 16px; margin: 0; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    button { background: #0095f6; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; }
+    button:disabled { background: #363636; color: #8e8e8e; cursor: not-allowed; }
+    button.save { background: #2ecc71; color: #000; }
+    button.lang { background: #242424; color: #d4d4d4; border: 1px solid #383838; padding: 6px 8px; font-size: 11px; font-weight: 600; }
+    button.lang:hover { background: #333; }
+    #status { font-size: 12px; color: #a8a8a8; margin-bottom: 12px; min-height: 16px; }
+
+    .reorder-section { background: #1a1a1a; border: 1px solid #333; border-radius: 10px; padding: 10px; margin-bottom: 14px; }
+    .reorder-section.hidden { display: none; }
+    .reorder-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .reorder-title-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .reorder-title { font-size: 13px; font-weight: 600; }
+    .reorder-hint { font-size: 11px; color: #8e8e8e; }
+    .reorder-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    button.ghost { background: #2a2a2a; color: #d4d4d4; padding: 4px 8px; font-size: 11px; font-weight: 500; }
+    button.ghost:hover:not(:disabled) { background: #363636; }
+    .reorder-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .reorder-list.collapsed { display: none; }
+    .reorder-chip { display: flex; align-items: center; gap: 5px; background: #242424; border: 1px solid #383838; border-radius: 999px; padding: 3px 8px 3px 5px; cursor: grab; user-select: none; transition: border-color 0.15s, background 0.15s, opacity 0.15s; }
+    .reorder-chip:active { cursor: grabbing; }
+    .reorder-chip.moved { border-color: #2ecc71; }
+    .reorder-chip.drag-over { border-color: #0095f6; background: #1a2634; }
+    .reorder-chip.dragging { opacity: 0.45; }
+    .reorder-index { font-size: 10px; color: #8e8e8e; font-weight: 600; min-width: 14px; text-align: center; pointer-events: none; }
+    .reorder-cover { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid #555; pointer-events: none; flex-shrink: 0; }
+    .reorder-name { font-size: 12px; font-weight: 500; max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+    
+    .board { display: flex; flex-direction: column; gap: 14px; }
+    .highlight-col { background: #1e1e1e; border: 1px solid #333; border-radius: 10px; padding: 10px; transition: border-color 0.2s; }
+    .highlight-col.drag-over { border-color: #0095f6; background: #1a2634; }
+    .col-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .col-cover { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #444; }
+    .col-title { font-weight: 600; font-size: 14px; flex: 1; }
+    .col-count { font-size: 11px; color: #8e8e8e; }
+    
+    .stories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; min-height: 80px; }
+    .story-card { position: relative; aspect-ratio: 9/16; border-radius: 6px; overflow: hidden; cursor: grab; border: 1px solid #333; background: #262626; }
+    .story-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .story-card:active { cursor: grabbing; opacity: 0.7; }
+    .badge-moved { position: absolute; top: 3px; right: 3px; background: #2ecc71; color: #000; font-size: 9px; font-weight: bold; padding: 1px 4px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Highlights Manager by angelomagg_</h1>
+    <div class="header-actions">
+      <button id="btnLang" class="lang" title="Switch language">IT</button>
+      <button id="btnLoad">Load</button>
+      <button id="btnSave" class="save" disabled>Apply (0)</button>
+    </div>
+  </header>
+  <div id="status">Open instagram.com and click "Load".</div>
+  <section id="reorderSection" class="reorder-section hidden">
+    <div class="reorder-header">
+      <div class="reorder-title-wrap">
+        <span id="reorderTitle" class="reorder-title">Highlights order</span>
+        <span id="reorderHint" class="reorder-hint">Drag to move</span>
+      </div>
+      <div class="reorder-actions">
+        <button id="btnResetOrder" class="ghost" hidden>Reset</button>
+        <button id="btnToggleReorder" class="ghost">Hide</button>
+      </div>
+    </div>
+    <div id="reorderList" class="reorder-list"></div>
+  </section>
+  <div id="board" class="board"></div>
+
+  <script src="panel.js"></script>
+</body>
+</html>

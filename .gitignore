@@ -1,0 +1,14 @@
+# Appunti personali e dati di sessione (NON committare!)
+notes.txt
+*.pdf
+
+# File di sistema / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Log ed eventuali file temporanei
+*.log
+*.zip

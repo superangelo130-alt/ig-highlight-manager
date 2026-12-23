@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "IG Highlights Manager by angelomagg_",
+  "version": "1.0.0",
+  "description": "Visual management and reordering of Instagram Story Highlights",
+  "permissions": ["sidePanel", "tabs"],
+  "host_permissions": ["*://*.instagram.com/*"],
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.instagram.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Open Highlights Manager by angelomagg_",
+    "default_icon": {
+      "16": "icon.png",
+      "32": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  }
+}
