@@ -36,7 +36,7 @@ const I18N = {
     statusLoading: 'Loading highlights...',
     statusLoaded: n => `Loaded ${n} highlight${n === 1 ? '' : 's'}. Reorder at the top or drag stories between collections.`,
     statusSaving: n => `Applying ${n} operation${n === 1 ? '' : 's'} (please wait a few seconds)...`,
-    statusSaved: 'Changes applied! Refresh your IG profile to see them.',
+    statusSaved: 'Changes applied! Reloading Instagram...',
     statusError: msg => `Error: ${msg}`,
     statusSaveError: msg => `Error while saving: ${msg}`,
     errNotInstagram: 'You must be on an instagram.com tab.',
@@ -78,7 +78,7 @@ const I18N = {
     statusLoading: 'Caricamento storie in evidenza...',
     statusLoaded: n => `Caricate ${n} raccolte. Riordinale in cima o trascina le storie.`,
     statusSaving: n => `Applicazione di ${n} operazion${n === 1 ? 'e' : 'i'} in corso (attendi qualche secondo)...`,
-    statusSaved: 'Modifiche applicate con successo! Ricarica il profilo IG per vederle.',
+    statusSaved: 'Modifiche applicate con successo! Ricaricamento di Instagram...',
     statusError: msg => `Errore: ${msg}`,
     statusSaveError: msg => `Errore durante il salvataggio: ${msg}`,
     errNotInstagram: 'Devi essere su una scheda di instagram.com.',
@@ -285,12 +285,17 @@ storyViewer.addEventListener('close', () => {
 
 applyStaticTranslations();
 
-// Send messages to the active Instagram tab
-async function sendToInstagramTab(payload) {
+async function getActiveInstagramTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab || !tab.url?.includes('instagram.com')) {
     throw new Error(t().errNotInstagram);
   }
+  return tab;
+}
+
+// Send messages to the active Instagram tab
+async function sendToInstagramTab(payload, targetTab = null) {
+  const tab = targetTab || await getActiveInstagramTab();
   try {
     return await chrome.tabs.sendMessage(tab.id, payload);
   } catch (err) {
@@ -763,7 +768,8 @@ btnSave.addEventListener('click', async () => {
   setStatus('statusSaving', operations.length);
 
   try {
-    const res = await sendToInstagramTab({ action: 'APPLY_CHANGES', operations });
+    const tab = await getActiveInstagramTab();
+    const res = await sendToInstagramTab({ action: 'APPLY_CHANGES', operations }, tab);
     if (!res?.success) throw new Error(res?.error || t().errNoResponse);
 
     const createdMap = res.createdMap || {};
@@ -784,6 +790,7 @@ btnSave.addEventListener('click', async () => {
     initialHighlights = JSON.parse(JSON.stringify(currentHighlights.filter(h => !h.isNew)));
     renderBoard();
     setStatus('statusSaved');
+    await chrome.tabs.reload(tab.id);
   } catch (err) {
     setStatus('statusSaveError', err.message);
   } finally {
